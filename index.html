@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间差计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(106, 17, 203, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .result-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .add-btn {
+            background-color: #4CAF50;
+            color: white;
+            flex: 1;
+        }
+        
+        .add-btn:hover {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+        }
+        
+        .calculate-btn {
+            background-color: #2196F3;
+            color: white;
+            flex: 1;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #0b7dda;
+            transform: translateY(-2px);
+        }
+        
+        .clear-btn {
+            background-color: #f5f5f5;
+            color: #555;
+        }
+        
+        .clear-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .time-modules {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .time-module {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 5px solid #6a11cb;
+            transition: all 0.3s ease;
+        }
+        
+        .time-module:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .time-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .time-input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+        
+        .time-separator {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .module-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: 15px;
+        }
+        
+        .delete-btn {
+            background-color: #ff6b6b;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            padding: 0;
+        }
+        
+        .delete-btn:hover {
+            background-color: #ff5252;
+        }
+        
+        .module-number {
+            background-color: #e0e0e0;
+            color: #555;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .results-container {
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: #f9f9f9;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .result-item.total {
+            background-color: #e8f5e9;
+            border-left-color: #4CAF50;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .time-range {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .time-difference {
+            font-weight: 700;
+            color: #6a11cb;
+        }
+        
+        .summary {
+            background-color: #e3f2fd;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.1);
+        }
+        
+        .total-time {
+            font-size: 2.2rem;
+            color: #2196F3;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #888;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .time-format-note {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        /* 自定义滚动条 */
+        .time-modules::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .time-modules::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .time-modules::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        .time-modules::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>时间差计算器</h1>
+    </header>
+    
+    <main>
+        <div class="container">
+            <section class="input-section">
+                <h2 class="section-title">时间范围输入</h2>
+                
+                <div class="controls">
+                    <button class="add-btn" id="addModule">
+                        <span>+</span> 添加
+                    </button>
+                    <button class="calculate-btn" id="calculate">
+                        <span>✓</span> 计算
+                    </button>
+                </div>
+                
+                <div class="time-modules" id="timeModules">
+                    <!-- 时间模块会动态添加到这里 -->
+                    <div class="empty-message" id="emptyMessage">
+                        暂无时间模块，请点击"添加"按钮开始
+                    </div>
+                </div>
+                
+                <div class="time-format-note">
+                    时间格式：HH:mm（24小时制），例如：08:30、14:00、18:45
+                </div>
+            </section>
+            
+            <section class="result-section">
+                <h2 class="section-title">计算结果</h2>
+                
+                <div class="results-container" id="resultsContainer">
+                    <div class="empty-message">
+                        点击"计算"按钮查看结果
+                    </div>
+                </div>
+                
+                <div class="summary">
+                    <div>总时间</div>
+                    <div class="total-time" id="totalTime">0:00</div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <footer>
+        <p>时间差计算器 &copy; 2026</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const timeModules = document.getElementById('timeModules');
+            const emptyMessage = document.getElementById('emptyMessage');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const totalTime = document.getElementById('totalTime');
+            const addModuleBtn = document.getElementById('addModule');
+            const calculateBtn = document.getElementById('calculate');
+            
+            // 初始示例数据
+            const exampleModules = [
+                { start: '08:00', end: '18:00' },
+                { start: '08:30', end: '18:00' },
+                { start: '09:00', end: '18:00' }
+            ];
+            
+            // 模块计数器
+            let moduleCounter = 1;
+            
+            // 初始化示例模块
+            exampleModules.forEach(module => addTimeModule(module.start, module.end));
+            updateEmptyMessage();
+            
+            // 添加时间模块
+            addModuleBtn.addEventListener('click', function() {
+                addTimeModule('09:00', '17:00');
+                updateEmptyMessage();
+            });
+            
+            // 计算时间差
+            calculateBtn.addEventListener('click', calculateTimeDifferences);
+            
+            // 添加时间模块函数
+            function addTimeModule(startTime = '09:00', endTime = '17:00') {
+                // 隐藏空状态消息
+                emptyMessage.style.display = 'none';
+                
+                // 创建时间模块
+                const module = document.createElement('div');
+                module.className = 'time-module';
+                
+                // 生成唯一ID
+                const moduleId = 'module_' + Date.now() + Math.random().toString(36).substr(2, 9);
+                
+                // 设置模块HTML
+                module.innerHTML = `
+                    <div class="time-input-group">
+                        <input type="text" class="time-input start-time" value="${startTime}" placeholder="HH:mm" maxlength="5">
+                        <span class="time-separator">-</span>
+                        <input type="text" class="time-input end-time" value="${endTime}" placeholder="HH:mm" maxlength="5">
+                    </div>
+                    <div class="module-controls">
+                        <div class="module-number">${moduleCounter}</div>
+                        <button class="delete-btn" data-module-id="${moduleId}">×</button>
+                    </div>
+                `;
+                
+                // 增加模块计数器
+                moduleCounter++;
+                
+                // 添加到容器
+                timeModules.appendChild(module);
+                
+                // 添加删除功能
+                const deleteBtn = module.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function() {
+                    module.remove();
+                    updateEmptyMessage();
+                    // 重新编号所有模块
+                    renumberModules();
+                });
+                
+                // 添加时间输入验证
+                const startInput = module.querySelector('.start-time');
+                const endInput = module.querySelector('.end-time');
+                
+                [startInput, endInput].forEach(input => {
+                    input.addEventListener('input', function() {
+                        validateTimeInput(this);
+                    });
+                    
+                    input.addEventListener('blur', function() {
+                        formatTimeInput(this);
+                    });
+                });
+            }
+            
+            // 重新编号所有模块
+            function renumberModules() {
+                const modules = document.querySelectorAll('.time-module');
+                moduleCounter = 1;
+                modules.forEach(module => {
+                    const numberElement = module.querySelector('.module-number');
+                    if (numberElement) {
+                        numberElement.textContent = moduleCounter;
+                        moduleCounter++;
+                    }
+                });
+            }
+            
+            // 更新空状态消息
+            function updateEmptyMessage() {
+                const modules = document.querySelectorAll('.time-module');
+                if (modules.length === 0) {
+                    emptyMessage.style.display = 'block';
+                    moduleCounter = 1; // 重置计数器
+                } else {
+                    emptyMessage.style.display = 'none';
+                }
+            }
+            
+            // 验证时间输入
+            function validateTimeInput(input) {
+                const value = input.value;
+                // 允许删除和格式输入
+                if (value.length === 0) return true;
+                
+                // 验证格式 HH:mm
+                const timePattern = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
+                if (timePattern.test(value)) {
+                    input.style.borderColor = '#4CAF50';
+                    return true;
+                } else {
+                    input.style.borderColor = '#ff6b6b';
+                    return false;
+                }
+            }
+            
+            // 格式化时间输入
+            function formatTimeInput(input) {
+                let value = input.value;
+                if (value.length === 0) return;
+                
+                // 如果输入类似 "830"，转换为 "08:30"
+                if (/^\d{3,4}$/.test(value)) {
+                    const num = value.padStart(4, '0');
+                    value = num.substring(0, 2) + ':' + num.substring(2, 4);
+                    input.value = value;
+                }
+                
+                // 验证格式
+                validateTimeInput(input);
+            }
+            
+            // 计算时间差
+            function calculateTimeDifferences() {
+                // 获取所有时间模块
+                const modules = document.querySelectorAll('.time-module');
+                
+                // 清除之前的结果
+                resultsContainer.innerHTML = '';
+                
+                if (modules.length === 0) {
+                    resultsContainer.innerHTML = '<div class="empty-message">没有时间模块可计算</div>';
+                    totalTime.textContent = '0:00';
+                    return;
+                }
+                
+                let totalMinutes = 0;
+                const results = [];
+                
+                // 计算每个模块的时间差
+                modules.forEach((module, index) => {
+                    const startInput = module.querySelector('.start-time');
+                    const endInput = module.querySelector('.end-time');
+                    
+                    const startTime = startInput.value;
+                    const endTime = endInput.value;
+                    
+                    // 验证时间格式
+                    if (!validateTimeInput(startInput) || !validateTimeInput(endInput)) {
+                        results.push({
+                            range: `${startTime}-${endTime}`,
+                            difference: '无效时间',
+                            valid: false
+                        });
+                        return;
+                    }
+                    
+                    // 计算时间差（分钟）
+                    const start = timeToMinutes(startTime);
+                    const end = timeToMinutes(endTime);
+                    
+                    if (start === null || end === null) {
+                        results.push({
+                            range: `${startTime}-${endTime}`,
+                            difference: '格式错误',
+                            valid: false
+                        });
+                        return;
+                    }
+                    
+                    // 检查结束时间是否晚于开始时间
+                    if (end <= start) {
+                        results.push({
+                            range: `${startTime}-${endTime}`,
+                            difference: '结束时间应晚于开始时间',
+                            valid: false
+                        });
+                        return;
+                    }
+                    
+                    // 计算时间差
+                    const diffMinutes = end - start;
+                    totalMinutes += diffMinutes;
+                    
+                    // 格式化为小时:分钟
+                    const diffFormatted = minutesToTime(diffMinutes);
+                    
+                    results.push({
+                        range: `${startTime}-${endTime}`,
+                        difference: diffFormatted,
+                        minutes: diffMinutes,
+                        valid: true
+                    });
+                });
+                
+                // 显示结果
+                results.forEach(result => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    
+                    if (!result.valid) {
+                        resultItem.style.borderLeftColor = '#ff6b6b';
+                        resultItem.style.backgroundColor = '#fff5f5';
+                    }
+                    
+                    resultItem.innerHTML = `
+                        <span class="time-range">${result.range}</span>
+                        <span class="time-difference">${result.difference}</span>
+                    `;
+                    
+                    resultsContainer.appendChild(resultItem);
+                });
+                
+                // 显示总时间
+                if (results.some(r => r.valid)) {
+                    const totalFormatted = minutesToTime(totalMinutes);
+                    totalTime.textContent = totalFormatted;
+                    
+                    const totalItem = document.createElement('div');
+                    totalItem.className = 'result-item total';
+                    totalItem.innerHTML = `
+                        <span class="time-range">汇总</span>
+                        <span class="time-difference">${totalFormatted}</span>
+                    `;
+                    
+                    resultsContainer.appendChild(totalItem);
+                } else {
+                    totalTime.textContent = '0:00';
+                }
+            }
+            
+            // 将时间字符串转换为分钟数
+            function timeToMinutes(timeStr) {
+                if (!timeStr || timeStr.length < 4) return null;
+                
+                try {
+                    const parts = timeStr.split(':');
+                    if (parts.length !== 2) return null;
+                    
+                    const hours = parseInt(parts[0], 10);
+                    const minutes = parseInt(parts[1], 10);
+                    
+                    if (isNaN(hours) || isNaN(minutes)) return null;
+                    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+                    
+                    return hours * 60 + minutes;
+                } catch (e) {
+                    return null;
+                }
+            }
+            
+            // 将分钟数转换为小时:分钟格式
+            function minutesToTime(minutes) {
+                if (isNaN(minutes) || minutes < 0) return '0:00';
+                
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                
+                // 格式化为"小时:分钟"，分钟始终显示两位
+                return `${hours}:${mins.toString().padStart(2, '0')}`;
+            }
+            
+            // 添加清空功能（可选）
+            const clearBtn = document.createElement('button');
+            clearBtn.className = 'clear-btn';
+            clearBtn.innerHTML = '<span>🗑️</span> 清空';
+            clearBtn.addEventListener('click', function() {
+                timeModules.innerHTML = '';
+                resultsContainer.innerHTML = '<div class="empty-message">点击"计算"按钮查看结果</div>';
+                totalTime.textContent = '0:00';
+                updateEmptyMessage();
+                moduleCounter = 1; // 重置计数器
+            });
+            
+            // 将清空按钮添加到控制区域
+            document.querySelector('.controls').appendChild(clearBtn);
+        });
+    </script>
+</body>
+</html>
